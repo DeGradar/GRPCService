@@ -1,0 +1,4 @@
+sc create Имя_службы binPath="C:\Program Files (x86)\GRPC\GrpcService.exe" DisplayName= "GRPC_Servis" type=own start=auto\
+
+
+sc delete Описание_службы

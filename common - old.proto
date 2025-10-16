@@ -1,0 +1,464 @@
+syntax = "proto3";
+
+option csharp_namespace = "AutoRollingStockBrake.Contract";
+import "google/protobuf/empty.proto";
+import "annotations.proto";
+import "http.proto";
+
+// Описание сервиса 
+service AutoRollingStockBrakeContract {
+  //Получить информацию по паркам и путям 
+  rpc GetTerminalInformation(google.protobuf.Empty) returns (TerminalInformationResponses){
+    option (google.api.http) = {
+      get: "/v1/GetTerminalInformation"
+    };
+  };
+  // Начать осмотр
+  rpc StartInspection(StartInspectionRequest) returns (CommandResponse) {
+    option (google.api.http) = {
+      post: "/v1/StartInspection",
+      body: "*"
+    };
+  };
+    //Нулевой режим
+  rpc StartZeroMode(OperatorDefinedArguments) returns (CommandResponse){
+    option (google.api.http) = {
+      get: "/v1/StartZeroMode"
+    };
+  };
+  // Начать продувку
+  rpc StartBlowdown(OperatorDefinedArguments) returns (CommandResponse){
+    option (google.api.http) = {
+      post: "/v1/StartBlowdown",
+      body: "*"
+    };
+  };
+  // Начать зарядку
+  rpc StartCharging(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartCharging",
+      body: "*"
+    };
+  };
+  // Начать ускоренную зарядку
+  rpc StartAcceleratedCharging(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartAcceleratedCharging",
+      body: "*"
+    };
+  };
+  // Начать торможение
+  rpc StartBraking(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartBraking",
+      body: "*"
+    };
+  };
+  // Провоцирование чувствительного тормоза
+  rpc StartSensitiveBrakes(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartSensitiveBrakes",
+      body: "*"
+    };
+  };
+  // Начать глубокое торможение
+  rpc StartDeepBraking(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartDeepBraking",
+      body: "*"
+    };
+  };
+  // Начать отпуск
+  rpc StartRelease(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartRelease",
+      body: "*"
+    };
+  };
+  // Начать ускоренный отпуск
+  rpc StartAcceleratedRelease(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartAcceleratedRelease",
+      body: "*"
+    };
+  };
+  // Начать проверку целосности 
+  rpc StartIntegrityCheck(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartIntegrityCheck",
+      body: "*"
+    };
+  };
+  // Начать проверку плотности
+  rpc StartDensityCheck(OperatorDefinedArguments) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/StartDensityCheck",
+      body: "*"
+    };
+  };
+  
+  //Отправить оставшуюся информацию
+  rpc SendRemainingInformation(AdditionalInformation) returns (CommandResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/SendRemainingInformation",
+      body: "*"
+    };
+  };
+  //Получение динамических данных
+  rpc GetTerminalState(OperatorDefinedArguments) returns (TerminalStateResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/GetTerminalState",
+      body: "*"
+    };
+  };
+
+  //Сохранить отчет
+  rpc SaveReport(OperatorDefinedArguments) returns (CommandResponse){
+    option (google.api.http) = {
+      post: "/v1/SaveReport",
+      body: "*"
+    };
+  };
+
+  //Закончить отчет
+  rpc FinishInspection(OperatorDefinedArguments) returns (CommandResponse){
+    option (google.api.http) = {
+      post: "/v1/FinishInspection",
+      body: "*"
+    };
+  };
+
+  //Получить список отчетов
+  rpc GetArchivedReportList(ReportsRangeArguments) returns (TerminalReportsInformationResponse){
+    option (google.api.http) = {
+      post: "/v1/GetArchivedReportList",
+      body: "*"
+    };
+  };
+
+  //Изменить отчет(журнал) 
+  rpc ChangeArchivedReport(ChangeTerminalReportInformation) returns (CommandResponse){
+    option (google.api.http) = {
+      post: "/v1/ChangeArchivedReport",
+      body: "*"
+    };
+  };
+
+  //Удалить отчет
+  rpc RemoveArchivedReport(ReportToken) returns (CommandResponse){
+    option (google.api.http) = {
+      post: "/v1/RemoveArchivedReport",
+      body: "*"
+    };
+  };
+
+}
+
+//Сообщение для получения общей информации по паркам , путям с уникальным индетефикатором 
+message TerminalInformationResponses {
+  //Массив информации по паркам, путям с уникальным индетефикатором 
+  repeated TerminalInformationResponse terminal_information_response = 1;
+  
+}
+
+//Диапазон отчетов
+message ReportsRangeArguments{
+  int32 skip = 1;
+  int32 take = 2;
+}
+
+//Сообщение с общей информацией
+message TerminalInformationResponse {
+  //Id процесса
+  int64 process_id = 1;
+  
+  InspectionMode inspection_mode = 2;
+
+  //Путь и парк
+  TrackToken track_token = 3;
+
+  //Получение обратной динамической информации от АСДТ
+  TerminalStateResponse terminal_state = 4;
+
+  //Сообщение с командами для АСДТ
+  OperatorDefinedArguments operator_defined_arguments = 55;
+
+  //Элементы осевого давления
+  repeated AxisPressureItem axis_pressures = 6;
+}
+
+//Информация по всем отчетам
+message TerminalReportsInformationResponse {
+  repeated TerminalReportInformation terminal_report_information = 1;
+  int64 total_count = 2;
+  ReportsRangeArguments reports_range_arguments = 3;
+}
+
+//Информация по отчету
+message TerminalReportInformation{
+  //Иникальный id отчета со временем
+  ReportToken report_token = 1;
+  //Получение обратной динамической информации от АСДТ
+  TerminalStateResponse terminal_state = 2;
+  //Сообщение с командами для АСДТ
+  OperatorDefinedArguments operator_defined_arguments = 3;
+  //Сообщение  оставшейся информацией
+  AdditionalInformation additional_information = 4;
+
+}
+
+//Информация для изменения отчета
+message ChangeTerminalReportInformation{
+  //Иникальный id отчета со временем
+  ReportToken report_token = 1;
+  //Сообщение  оставшейся информацией
+  AdditionalInformation additional_information = 2;
+
+}
+
+//Иникальный id отчета со временем
+message ReportToken{
+  //Уникальный идентификатор
+  int64 report_id = 1;
+  //Предьявление состава дата и время 
+  int64 data_time_start_inspection_unix_ms = 2;
+}
+
+//Информация о Путях и парках
+message TrackToken{
+  // Наименование парка
+  string yard_name = 1;
+  // Парк Id
+  int64 yard_id = 2;
+  //Наименование пути
+  string track_name = 3;
+  //Путь Id
+  int64 track_id = 4;
+  //Направление
+  string direction_name = 5;
+  //Направление
+  int64 direction_id = 6;
+}
+
+//Сообщение с командами для АСДТ
+message OperatorDefinedArguments {
+
+  int64 process_id = 1;
+
+  //Путь и парк
+  TrackToken track_token = 2;
+
+  //Всего осей
+  int64 total_axes = 3;
+
+  //Вес
+  int64 weight = 4;
+
+  //Уклон
+  repeated string slant = 5;
+  //Уклон текущий
+  int32 current_slant = 6;
+  
+  //Требуемое нажание коэффициент
+  repeated float required_press_coefficient = 7;
+  //Требуемое нажание коэффициент текущее
+  int32 curient_press_corfficient = 8;
+  
+  //Зарядное давление
+  repeated float charging_pressure = 9;
+  //Зарядное давление текущее
+  int32 current_charging_pressure = 10;
+  
+  //Ступень торможения
+  repeated float braking_stage = 11;
+  //Ступень торможения текущая
+  int32 current_braking_stage = 12;
+}
+
+// Начать осмотр
+message StartInspectionRequest {
+
+  TrackToken track_token = 1;
+  //Всего осей
+  int64 total_axes = 2;
+  //Вес Т
+  int64 weight = 3;
+  //Уклон
+  int32 slant = 4;
+  //(коэффициент) Требуемого нажатия
+  int32 required_press_coefficient = 5;
+  //Зарядное давление
+  int32 charging_pressure = 6;
+  //Ступень торможения
+  int32 braking_stage = 7;
+  //Предьявление состава дата и время 
+  int64 data_time_start_inspection_unix_ms = 8;
+
+}
+
+//Получение обратной информации от АГРЛ
+message CommandResponse{
+  //Статус соединения
+  Response response = 1;
+
+}
+
+//Получение обратной динамической информации от АГРЛ
+message TerminalStateResponse{
+  //Id процесса
+  int64 process_id = 1;
+
+  InspectionMode inspection_mode = 2;
+  //Путь и парк
+  TrackToken track_token = 3;
+  //Давление ТМ
+  repeated float pressure_tm_mpa = 4;
+  //Напорное давление (которое приходит к АСДТ от компрессора)
+  repeated float discharge_pressure = 5;
+  //расход воздуха, (высчитывается с датчиков расхода утечек на системе АСДТ)
+  repeated float air_consumption = 6;
+  //Стабильно/нестабильно
+  bool stable = 7;
+  //Цвет графика
+  repeated Color color = 8;
+  //Неисправность датчика давления
+  int64 malfunction_pressure_sensor = 9;
+  // Информационный диалог 
+  string information = 10;
+  //Признак целостности ТМ
+  bool sign_integrity = 11;
+  //Этап провоцирования чувствительного тормоза
+  AlarmLevel diagnostics_sensitive_brake = 12;
+  //Этап обнаружения замедленного отпуска
+  AlarmLevel diagnostics_delay_release = 13;
+  //Обнаружение заужения ТМ 
+  AlarmLevel diagnostic_narrowing = 14;
+  //Плотность отпуск сек
+  int64 density_release_sec = 15;
+  //Плотность торможение сек
+  int64 density_braking_sec = 16;
+  //Давление НМ
+  float pressure_hm = 17;
+  //Время операции
+  int64 operation_time_unix_sec = 18;
+  //Требуемое нажатие (посчитанное системой АСДТ)
+  int64  required_press = 19;
+  //Требуется ручных тормозных осей (посчитанное системой АСДТ)
+  int64 manual_brake_axles_required = 20;
+  //Интенсивная утечка (когда произошла в секундах)
+  int64 intense_leakage_time_sec = 21;
+  //Словарь осевого давления
+  repeated AxisPressureItem axis_pressures = 22;
+  //Общие колличество осей
+  int32 total_axis = 23;
+  //Общие колличество нажатий колодок
+  int32 total_press_on_axis_result = 24;
+
+}
+
+//Сообщение  оставшейся информацией
+message AdditionalInformation{
+  //Id процесса
+  int64 process_id = 1;
+  //Путь и парк
+  TrackToken track_token = 2;
+  //Номер встречи вагона (стоит помнить что их может быть более 1, и 2 ... до 5(в системе АСДТ) до 8(предполагаемое расширение))
+  repeated int64 number_meeting_rolling_stock = 3;
+  //Номер хвостового вагона
+  int64 number_tail_rolling_stock = 4;
+  //Давление в хвосте МПа
+  double tail_pressure_mpa = 5;
+  //Выход штока хвостового вагона (стоит помнить, что их может быть более 1, до 2)
+  repeated int64 stock_output_tail_wagon_mm = 6;
+  //Процент композиционных накладок
+  int64  percentage_composite_overlays = 7;
+  //Комментарии
+  repeated string comments = 8;
+  //Серия локомотива
+  string locomotive_series = 9;
+  //Номер поезда 
+  int64 train_number = 10;
+  //Наличие ручных тормозных осей 
+  int64 presence_manual_brake_axles = 11;
+  //Смена
+  string change = 12;
+  //Главный осмотрщик (старший осмотрщик смены)
+  string chief_inspector = 13;
+  //ФИО оператора 
+  string  operator = 14;
+  //Хвостовой осмотрщик
+  string tail_inspector = 15;
+  //Головной осмотрщик
+  string head_inspector = 16;
+  //Словарь осевого давления
+  repeated AxisPressureItem axis_pressures = 17;
+  //Время отпуска в сек
+  int64 release_time_sec = 18;
+}
+
+//Элемент осевого давления
+message AxisPressureItem{
+  double press_on_axis = 1;
+  int64 quantity_axes = 2;
+  int32 press_on_axis_result =3;
+}
+
+//Статус соединения
+enum Response
+{
+  UNKNOWN = 0;
+  ACCEPT = 1;
+  REJECT = 2;
+}
+
+//Цвет графика
+enum Color
+{
+  RED = 0;
+  BLUE = 1;
+  GREEN = 2;
+  YELLOW = 3;
+  AZURE = 4;
+  GRAY = 5;
+}
+
+//Уровень тревоги
+enum AlarmLevel
+{
+  NONE = 0;
+  TRUSTED = 1;
+  WARNING = 2;
+}
+
+//Запущенный режим осмотра
+enum InspectionMode
+{
+  MOD_NONE = 0; // РЕЖИМ НЕ ЗАДАН
+  MOD_NOT_START = 1;  //НЕ ЗАПУШЕН
+  MOD_BLOW = 2;         //ПРОДУВКА
+  MOD_FASTLOAD = 3;    //УСК. ЗАРЯДКА
+  MOD_LOAD = 4;        //ЗАРЯДКА
+  MOD_FURLOUGH = 5;    //ОТПУСК
+  MOD_BRAKING = 6;      //ТОРМОЖЕНИЕ
+  MOD_DENSITY = 7;      //ПЛОТНОСТЬ
+  MOD_INTEGRALITY = 8;  //ЦЕЛОСТНОСТЬ
+  MOD_FAST_FURLOUGH = 9; //УСК. ОТПУСК
+  MOD_FEELING = 10;       //ПОИСК ЧУВСТВ. ТОРМОЗА
+  MOD_SLOW_BRAKING = 11;   //ПРОВОЦИРОВАНИЕ ЗО (ТОРМОЖЕНИЕ)
+  MOD_SLOW_FURLOUGH = 12; //ПРОВОЦИРОВАНИЕ ЗО (ОТПУСК)
+  MOD_LOAD_FEELING = 13;   //ПОДГОТОВКА К ПОИСКУ ЧТ
+  MOD_LOAD_SLOW_FURLOUGH = 14; // ПОДГОТОВКА К ПОИСКУ ЗО
+ 
+}
+    
